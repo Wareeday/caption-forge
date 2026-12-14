@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--strip-punctuation` strips leading and trailing punctuation from displayed words after grouping, so cues still break at sentence ends (#16)
 - `-f json` (or `-o captions.json`) writes cues with per-word timings, `[{start, end, text, words: [{text, start, end}]}]`, for web players; `to_json()` in the API (#12)
 - Overlapping word timings in JSON input are clamped so each word ends where the next starts; ASS output no longer shows two highlights at once (#11)
 - Presets have `max_lines`; the `youtube` preset breaks long cues into two balanced lines (`\N` in ASS, a newline in SRT/VTT), and `--max-lines` overrides it (#10)
