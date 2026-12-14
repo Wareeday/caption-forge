@@ -64,6 +64,7 @@ caption-forge convert voiceover.json -o captions.ass
 | `--font`, `--font-size`, `--highlight-color` | Style overrides for ASS output (colour is RGB hex) |
 | `--no-highlight` | One static event per cue instead of per-word highlighting |
 | `--case upper\|keep` | Force upper case, or keep the original casing |
+| `--strip-punctuation` | Strip leading and trailing punctuation from each displayed word, after grouping, so cues still break at sentence ends but commas and full stops are not shown |
 
 ## Input formats
 
