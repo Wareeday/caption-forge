@@ -6,6 +6,10 @@ from .models import Cue, Word
 
 SENTENCE_END = (".", "!", "?", "…")
 
+# Punctuation that can be dropped from the edges of a displayed word.
+# Symbols that carry meaning, such as "$" in "$5", are left alone.
+_EDGE_PUNCTUATION = ".,!?;:…¿¡\"'“”‘’«»()[]{}<>-—–/\\*_·•"
+
 
 def group_words(
     words: Sequence[Word],
@@ -65,6 +69,27 @@ def group_words(
     if min_duration > 0:
         cues = _apply_min_duration(cues, min_duration, max_words, max_chars, max_gap)
     return cues
+
+
+def strip_punctuation(cues: Sequence[Cue]) -> List[Cue]:
+    """Return cues with punctuation stripped from the edges of each word.
+
+    Call this after :func:`group_words`, so grouping still breaks cues at
+    sentence ends even though the full stop is not displayed. Punctuation
+    inside a word, such as the apostrophe in "don't" or the decimal point
+    in "3.5", is kept. A word that is nothing but punctuation is dropped,
+    as is a cue left with no words.
+    """
+    stripped: List[Cue] = []
+    for cue in cues:
+        kept = []
+        for word in cue.words:
+            text = word.text.strip(_EDGE_PUNCTUATION)
+            if text:
+                kept.append(Word(text, word.start, word.end))
+        if kept:
+            stripped.append(Cue(kept))
+    return stripped
 
 
 def _rebalance_orphans(
