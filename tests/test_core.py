@@ -217,6 +217,28 @@ class StripPunctuationTests(unittest.TestCase):
         self.assertEqual([c.text for c in stripped], ["Hello world"])
         self.assertEqual((stripped[0].start, stripped[0].end), (0, 1.0))
 
+    def test_leading_minus_and_apostrophe_are_kept(self):
+        cues = group_words(
+            words(("-5°C", 0, 0.4), ("in", 0.4, 0.8), ("the", 0.8, 1.2), ("'90s.", 1.2, 1.6)),
+            max_words=5,
+            max_chars=100,
+        )
+        self.assertEqual([c.text for c in strip_punctuation(cues)], ["-5°C in the '90s"])
+
+    def test_leading_apostrophe_word_is_kept(self):
+        cues = group_words(
+            words(("rock", 0, 0.4), ("'n'", 0.4, 0.8), ("roll.", 0.8, 1.2)),
+            max_words=5,
+            max_chars=100,
+        )
+        self.assertEqual([c.text for c in strip_punctuation(cues)], ["rock 'n roll"])
+
+    def test_dropped_word_time_goes_to_previous_word(self):
+        cues = [Cue(words(("Hello", 0, 0.4), ("—", 0.4, 1.5)))]
+        stripped = strip_punctuation(cues)
+        self.assertEqual([c.text for c in stripped], ["Hello"])
+        self.assertEqual((stripped[0].start, stripped[0].end), (0, 1.5))
+
 
 class OrphanTests(unittest.TestCase):
     def test_four_word_sentence_splits_two_and_two(self):
